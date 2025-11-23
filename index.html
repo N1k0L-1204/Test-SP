@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test z verejnej správy</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; }
+.question { margin-bottom: 15px; }
+.options { margin-bottom: 10px; }
+.feedback { font-weight: bold; margin-top: 10px; }
+button { padding: 5px 10px; margin-top: 10px; }
+#note { position: fixed; bottom: 5px; right: 10px; font-size: 0.7em; color: #555; }
+.correct { background-color: #c8f7c5; }
+</style>
+</head>
+<body>
+
+<h1>Test z verejnej správy</h1>
+<div id="test-container"></div>
+<button id="next-btn">Ďalej</button>
+<div id="feedback" class="feedback"></div>
+<div id="score" class="feedback"></div>
+<div id="note">Test by nebolo možné urobiť bez materiálov poskytnutých od Majky.</div>
+
+<script>
+let questions = [
+  // Časť 1: otázky 1-36
+  { text: "1. Verejná správa", options:[{text:"a) v materiálnom zmysle vnímame verejnú správu ako inštitucionálne usporiadanie verejnej správy, t. j. jej orgán", correct:false},{text:"b) vo formálnom zmysle vnímame verejnú správu ako druh správnej činnosti", correct:false}]},
+  { text: "2. Správne právo", options:[{text:"a) pri regulácii administratívnoprávnych vzťahov uprednostňuje metódu administratívnoprávnej regulácie", correct:true},{text:"b) jeho predmetom sú aj vzťahy, v ktorých vykonávatelia verejnej správy neplnia úlohy verejnej správy, ale vystupujú v nich ako subjekty súkromnoprávnych vzťahov", correct:true}]},
+  { text: "3. Charakteristickými znakmi nariadenia vlády sú", options:[{text:"a) konkrétnosť, viacstrannosť, interný charakter", correct:false},{text:"b) abstraktnosť, jednostrannosť, normatívny charakter", correct:true}]},
+  { text: "4. Normatívne správne akty (NPA) obce", options:[{text:"a) výslovným zákonným označením sa odlišujú NPA obce vydávané v rámci samosprávnej pôsobnosti a NPA obce vydávané v rámci prenesenej pôsobnosti", correct:false},{text:"b) možno pri plnení úloh preneseného výkonu štátnej správy vydávať len na základe zákonného splnomocnenia", correct:true}]},
+  { text: "5. Ostatné ústredné orgány štátnej správy", options:[{text:"a) v hierarchickom usporiadaní štátnej správy sú vo vzťahu subordinácie k ministerstvám", correct:false},{text:"b) patrí medzi nich aj Najvyšší kontrolný úrad", correct:false}]},
+  { text: "6. Medzi orgány miestnej štátnej správy zaradzujeme aj", options:[{text:"a) krajské úrady verejného zdravotníctva", correct:false},{text:"b) obvodné banské úrady", correct:true}]},
+  { text: "7. Nepriamy výkon štátnej správy", options:[{text:"a) nepriamym vykonávateľom Štátnej správy je aj starosta obce", correct:true},{text:"b) náklady preneseného výkonu štátnej správy hradí obci štát", correct:true}]},
+  { text: "8. Zákon o obecnom zriadení medzi podmienky rozdelenia obce zaradzuje aj", options:[{text:"a) nové obce musia mať najmenej 3 000 obyvateľov", correct:true},{text:"b) do rozvoja odčleňovanej časti obce musia byť vložené investície, od ktorých je závislá celá obec", correct:false}]},
+  { text: "9. Organizačno-právne administratívne vzťahy", options:[{text:"a) sú vzťahy nadriadenosti a podriadenosti, koordinácie a kooperácie", correct:true},{text:"b) sú externými administratívnoprávnymi vzťahmi", correct:false}]},
+  { text: "10. Vzdelanie ako podmienka výkonu funkcie", options:[{text:"a) kvalifikačným predpokladom na funkciu hlavného kontrolóra obce je ukončené minimálne stredné vzdelanie", correct:true},{text:"b) kvalifikačným predpokladom na funkciu starostu obce je ukončené úplné stredné vzdelanie", correct:false}]},
+  { text: "11. Vzdelanie ako podmienka výkonu funkcie", options:[{text:"a) kvalifikačným predpokladom na funkciu hlavného kontrolóra je ukončené vysokoškolské štúdium", correct:false},{text:"b) kvalifikačným predpokladom na funkciu starostu obce nie je ukončené stredoškolské vzdelanie", correct:true}]},
+  { text: "12. Rokovanie obecného zastupiteľstva", options:[{text:"a) je zásadne verejné a každý má z jeho priebehu právo vyhotovovať zvukovoobrazový záznam", correct:true},{text:"b) v odôvodnených prípadoch možno podmieniť účasť na rokovaní zakúpením vstupenky", correct:false}]},
+  { text: "13. Vyšší územný celok", options:[{text:"a) je odvolacím orgánom voči rozhodnutiam obce vydaným pri výkone samosprávy", correct:false},{text:"b) je odvolacím orgánom voči rozhodnutiam obce vydaným pri prenesenom výkone Štátnej správy", correct:false}]},
+  { text: "14. Formy činnosti verejnej správy", options:[{text:"a) právnymi vlastnosťami normatívnych správnych aktov sú platnosť a účinnosť", correct:true},{text:"b) právnymi vlastnosťami individuálnych správnych aktov sú právoplatnosť a vykonateľnosť", correct:true}]},
+  { text: "15. Metódy verejnej správy", options:[{text:"a) v správnom práve má metóda presvedčovania subsidiárny charakter k metóde donucovania", correct:true},{text:"b) metóda verejnej správy predstavuje spôsob pôsobenia spravujúcich subjektov na spravovaný objekt", correct:false}]},
+  { text: "16. Orgány s celoštátnou pôsobnosťou", options:[{text:"a) patrí k nim aj Správa štátnych hmotných rezerv Slovenskej republiky", correct:true},{text:"b) členia sa na regulačné a dozorové orgány, dekoncentrované organy štátnej správy a inšpekčné orgány", correct:true}]},
+  { text: "17. Administratívnoprávna subjektivita orgánu štátnej správy", options:[{text:"a) je vyjadrená jeho právomocou a pôsobnosťou", correct:true},{text:"b) vykonávateľ SS nie je vždy právnickou osobou, je však vždy nositeľom administratívnoprávnej subjektivity", correct:true}]},
+  { text: "18. Vykonávatelia verejnej správy v oblasti samosprávy", options:[{text:"a) sú orgány samosprávy", correct:true},{text:"b) vystupujú v mene verejnoprávnej korporácie a pri výkone samosprávy nie sú podriadené štátnej správe", correct:true}]},
+  { text: "19. Orgány obce", options:[{text:"a) funkcia starostu je nezlučiteľná s funkciou poslanca vyššieho územného celku", correct:false},{text:"b) Starosta obce je správnym orgánom", correct:true}]},
+  { text: "20. Starosta obce", options:[{text:"a) môže pozastaviť výkon uznesenia obecného zastupiteľstva o voľbe a odvolaní hlavného kontrolóra", correct:false},{text:"b) ak bol výkon uznesenia obecného zastupiteľstva pozastavený, môže obecné zastupiteľstvo uznesenie 3/5 väčšinou hlasov všetkých poslancov potvrdiť", correct:true}]},
+  { text: "21. Miestna štátna správa", options:[{text:"a) v Slovenskej republike má v súčasnosti podobu Špecializovanie miestnej štátnej správy", correct:false},{text:"b) súčasťou sú aj Regionálne veterinárne a potravinové správy", correct:true}]},
+  { text: "22. Administratívnoprávne vzťahy", options:[{text:"a) Jeden z účastníkov administratívnoprávnych vzťahov je vždy štátny správny orgán", correct:false},{text:"b) jeden z účastníkov administratívnoprávnych vzťahov je vždy správny orgán", correct:true}]},
+  { text: "23. Vzdelanie ako podmienka výkonu funkcie", options:[{text:"a) Kvalifikačným predpokladom na funkciu starostu obce nie je ukončené stredoškolské vzdelanie", correct:true},{text:"b) Starosta nemusí mať dokončené stredné vzdelanie s maturitou", correct:true}]},
+  { text: "24. Dopravný úrad SR", options:[{text:"a) Patrí do ústrednej štátnej správy", correct:false},{text:"b) Nepatrí do miestnej štátnej správy", correct:true}]},
+  { text: "25. Subjekt verejnej správy", options:[{text:"a) Je širším pojmom ako pojem subjekt správneho práva", correct:false},{text:"b) Medzi tzv. ďalšie subjekty verejnej správy patrí aj napr. sociálna poisťovňa", correct:true}]},
+  { text: "26. NPA obce", options:[{text:"a) Sa nazývajú všeobecné záväzné vyhlášky", correct:false},{text:"b) Možno pri plnení úloh preneseného výkony ŠS vydať len na základe zákonného splnomocnenia", correct:true}]},
+  { text: "27. Záujmová samospráva", options:[{text:"a) Záujmovú samosprávu v SR predstavujú komory, ktoré združujú FO na základe profesijného zamerania", correct:true},{text:"b) V SR výlučne vyskytujú komory s povinným členstvom", correct:false}]},
+  { text: "28. Verejná správa a vláda", options:[{text:"a) Vláda predstavuje politické vedenie verejnej správy", correct:true},{text:"b) Vláda je orgánom štátnej správy", correct:false}]},
+  { text: "29. Pramene správneho práva", options:[{text:"a) Súdny precedens je de iure formálnym prameňom správneho práva", correct:false},{text:"b) Materiálnym prameňom správneho práva sú objektívne podmienky života spoločnosti", correct:true}]},
+  { text: "30. Pramene správneho práva", options:[{text:"a) Materiálne pramene správneho práva sú formami vyjadrenia noriem správneho práva", correct:false},{text:"b) Normatívnymi právnymi zmluvami ako prameňmi správneho práva sú aj medzinárodné zmluvy", correct:true}]},
+  { text: "31. Regulačné a dozorové orgány s celoslovenskou pôsobnosťou", options:[{text:"a) Ich charakteristickým znakom je nezávislosť", correct:true},{text:"b) Nie sú organizačne podriadené ústredným orgánom štátnej správy", correct:true}]},
+  { text: "32. Obecná samospráva", options:[{text:"a) Komisie sú stále alebo dočasné poradné, iniciatívne a kontrolné orgány obecného zastupiteľstva", correct:true},{text:"b) Osoby, ktorým obec udelila čestné občianstvo majú právo hlasovať v miestnom referende", correct:false}]},
+  { text: "33. Správne právo", options:[{text:"a) Pri regulácii administratívnoprávnych vzťahov uprednostňuje metódu administratívnoprávnej regulácie", correct:true},{text:"b) Jeho predmetom sú aj vzťahy, v ktorých vykonávatelia verejnej správy neplnia úlohy verejnej správy, ale vystupujú v nich ako subjekty súkromnoprávnych vzťahov", correct:true}]},
+  { text: "34. Subjekt verejnej správy administratívno-právnych vzťahov", options:[{text:"a) Administratívno-právna subjektivita je daná právomocou a pôsobnosťou orgánu verejnej správy", correct:true},{text:"b) Každý subjekt verejnej správy disponuje súkromnoprávnou subjektivitou", correct:false}]},
+  { text: "35. Verejná správa", options:[{text:"a) Je prejav výkonnej moci v štáte", correct:true},{text:"b) Je činnosť, ktorá je permanentná", correct:true}]},
+  { text: "36. V podmienkach Slovenskej republiky pôsobí aj", options:[{text:"a) Ministerstvo pôdohospodárstva a rozvoja vidieka Slovenskej republiky", correct:true},{text:"b) Ministerstvo Dopravy, výstavby a regionálneho rozvoja Slovenskej republiky", correct:false}]},
+
+  // Časť 2: otázky 37-72
+  { text: "37. Verejná správa", options:[{text:"a) za verejnú správu sa považuje správa, ktorá je vykonávaná v súkromnom záujme", correct:false},{text:"b) nositelia verejnej správy vykonávajú verejnú správu ako právom uloženú povinnosť", correct:true}]},
+  { text: "38. Dekoncentrované orgány štátnej správy", options:[{text:"a) Sú podriadené ústrednej štátnej správe", correct:true},{text:"b) Patrí k nim aj finančné riaditeľstvo SR", correct:true}]},
+  { text: "39. Vzťah kooperácie (spolupráce)", options:[{text:"a) Je prejavom princípu subordinácie", correct:false},{text:"b) Môže vzniknúť aj dohodou orgánov, že budú v určitej oblasti spolupracovať na plnení spoločnej úlohy výkonu verejnej správy", correct:true}]},
+  { text: "40. Starosta obce", options:[{text:"a) Ak sa domnieva, že uznesenie obecného zastupiteľstva je v rozpore so zákonom alebo, že je pre jeho obec zjavne nevýhodné, môže pozastaviť jeho výkon, tak že ho nepodpíše v lehote do 10 dní od jeho schválenia", correct:true},{text:"b) Sistačná právomoc starostu obce sa nevzťahuje na uznesenie o voľbe a odvolaní hlavného kontrolóra", correct:true}]},
+  { text: "41. Samospráva VÚC", options:[{text:"a) Je tvorená 12 župami", correct:false},{text:"b) Jej existenciu nevyžaduje od členských štátov Európska Únia", correct:true}]},
+  { text: "42. Správne právo ako právne odvetvie", options:[{text:"a) Nereguluje tie spoločenské vzťahy, v ktorých verejná správa vstupuje do pracovnoprávnych vzťahov, občianskoprávnych vzťahov alebo obchodnoprávnych vzťahov", correct:true},{text:"b) Reguluje rozhodujúcu časť verejnej správy", correct:true}]},
+  { text: "43. Verejné ozbrojené zbory alebo verejné neozbrojené zbory", options:[{text:"a) Patrí sem napr. Policajný zbor", correct:true},{text:"b) Je to forma súkromného spolku", correct:false}]},
+  { text: "44. Samostatná pôsobnosť obce", options:[{text:"a) Zahŕňa aj výkon funkcie verejného notára", correct:false},{text:"b) Zahŕňa napr. správu majetku obce", correct:true}]},
+  { text: "45. Zákon o obecnom zriadení", options:[{text:"a) Určuje pravidlá fungovania samosprávy obcí", correct:true},{text:"b) Obsahuje aj pravidlá fungovania miestnej štátnej správy", correct:false}]},
+  { text: "46. Územná pôsobnosť orgánov verejnej správy", options:[{text:"a) Je limitovaná iba na územie Slovenskej republiky", correct:false},{text:"b) Môže byť špecifikovaná zákonom pre jednotlivé orgány", correct:true}]},
+  { text: "47. Špeciálne orgány verejnej správy", options:[{text:"a) Sú orgány zriadené pre výkon špecifických úloh verejnej správy", correct:true},{text:"b) Ich činnosť je upravená iba vnútornými predpismi", correct:false}]},
+  { text: "48. Vyhláška obce", options:[{text:"a) Môže obsahovať záväzné pravidlá len pre jej obyvateľov", correct:true},{text:"b) Je to vždy individuálny správny akt", correct:false}]},
+  { text: "49. Miestna štátna správa", options:[{text:"a) Vykonáva ju starosta obce", correct:true},{text:"b) Vykonáva ju Národná banka Slovenska", correct:false}]},
+  { text: "50. Povinnosti verejnej správy", options:[{text:"a) Všetky povinnosti sú založené na zákone", correct:true},{text:"b) Môže ukladať povinnosti podľa ľubovôle", correct:false}]},
+  { text: "51. Kontrola verejnej správy", options:[{text:"a) Môže byť vnútorná a vonkajšia", correct:true},{text:"b) Nie je nikdy výkon funkcie štátneho orgánu", correct:false}]},
+  { text: "52. Metódy verejnej správy", options:[{text:"a) Metóda presvedčovania je prioritná voči donucovaniu", correct:false},{text:"b) Metóda donucovania je väčšinou nadradená presvedčovaniu", correct:true}]},
+  { text: "53. NPA VÚC", options:[{text:"a) Sú vyhradené len pre regionálne úrady", correct:false},{text:"b) Sú to normatívne akty vydávané vyšším územným celkom", correct:true}]},
+  { text: "54. Samospráva obce", options:[{text:"a) Patrí sem výkon samostatnej pôsobnosti", correct:true},{text:"b) Je to výkon prenesenej pôsobnosti štátnej správy", correct:false}]},
+  { text: "55. Vyšší územný celok", options:[{text:"a) Je povinný vykonávať aj samostatnú aj prenesenú pôsobnosť", correct:true},{text:"b) Nie je orgánom štátnej správy", correct:true}]},
+  { text: "56. Administratívne rozhodnutie", options:[{text:"a) Môže mať individuálny alebo normatívny charakter", correct:true},{text:"b) Je vždy individuálne", correct:false}]},
+  { text: "57. Vyššie územné celky", options:[{text:"a) Majú vlastné zastupiteľstvo", correct:true},{text:"b) Nepodliehajú štátnej kontrole", correct:false}]},
+  { text: "58. Kompetencie starostu obce", options:[{text:"a) Výkon samostatnej pôsobnosti obce", correct:true},{text:"b) Výkon štátnej exekutívy", correct:false}]},
+  { text: "59. Odborné komisie obce", options:[{text:"a) Sú poradnými orgánmi zastupiteľstva", correct:true},{text:"b) Majú rozhodovaciu právomoc nad občanmi", correct:false}]},
+  { text: "60. Samospráva", options:[{text:"a) Vykonáva sa výlučne v mene obce", correct:true},{text:"b) Môže byť vykonávaná štátnymi úradníkmi", correct:false}]},
+  { text: "61. Verejné inštitúcie", options:[{text:"a) Sú súčasťou štátnej správy alebo samosprávy", correct:true},{text:"b) Môžu byť aj súkromné firmy", correct:false}]},
+  { text: "62. Vyhláška ústredného orgánu štátnej správy", options:[{text:"a) Je normatívnym správnym aktom", correct:true},{text:"b) Je individuálnym rozhodnutím o práve občana", correct:false}]},
+  { text: "63. Kompetencie ministerstiev", options:[{text:"a) Koordinujú činnosť podriadených orgánov", correct:true},{text:"b) Nemajú právomoc vydávať NPA", correct:false}]},
+  { text: "64. Orgány miestnej štátnej správy", options:[{text:"a) Podliehajú ministerstvám", correct:true},{text:"b) Sú nezávislé od štátu", correct:false}]},
+  { text: "65. Ochrana verejného záujmu", options:[{text:"a) Je jednou z hlavných funkcií verejnej správy", correct:true},{text:"b) Nie je súčasťou výkonu samosprávy", correct:false}]},
+  { text: "66. Zákonnosť rozhodnutí", options:[{text:"a) Je základným princípom výkonu verejnej správy", correct:true},{text:"b) Nie je povinná pre miestnu samosprávu", correct:false}]},
+  { text: "67. Povinnosti zamestnancov verejnej správy", options:[{text:"a) Musia konať v súlade so zákonom", correct:true},{text:"b) Môžu konať podľa vlastného uváženia", correct:false}]},
+  { text: "68. Normatívny akt", options:[{text:"a) Je právne záväzný", correct:true},{text:"b) Môže byť ignorovaný občanom", correct:false}]},
+  { text: "69. Rozhodnutie orgánu verejnej správy", options:[{text:"a) Môže byť vydané individuálne", correct:true},{text:"b) Môže byť vydané normatívne", correct:true}]},
+  { text: "70. Kontrolné orgány štátnej správy", options:[{text:"a) Majú právomoc vykonávať inšpekciu", correct:true},{text:"b) Nemajú právomoc zasahovať do činnosti obcí", correct:false}]},
+  { text: "71. Vykonávateľ prenesenej pôsobnosti", options:[{text:"a) Starosta obce", correct:true},{text:"b) Ministerstvo", correct:false}]},
+  { text: "72. Normatívne rozhodnutie", options:[{text:"a) Musí byť v súlade so zákonom", correct:true},{text:"b) Môže byť v rozpore s ústavou", correct:false}]}
+];
+
+let remainingQuestions = [];
+let currentQuestion = 0;
+let score = 0;
+let wrongQuestions = [];
+
+function shuffle(array){ return array.sort(()=> Math.random()-0.5); }
+
+function showQuestion(){
+  const container=document.getElementById("test-container");
+  const feedback=document.getElementById("feedback");
+  feedback.textContent="";
+  if(currentQuestion>=remainingQuestions.length){ showFinalScore(); return; }
+  const q=remainingQuestions[currentQuestion];
+  let html=`<div class="question"><strong>${q.text}</strong></div><div class="options">`;
+  q.options.forEach((opt,index)=>{html+=`<div id="optionDiv${index}"><input type="checkbox" id="opt${index}" data-index="${index}"><label for="opt${index}">${opt.text}</label></div>`;});
+  html+="</div>";
+  container.innerHTML=html;
+}
+
+function checkAnswer(){
+  const q=remainingQuestions[currentQuestion];
+  let correct=true;
+  q.options.forEach((opt,index)=>{
+    const checkbox=document.getElementById(`opt${index}`);
+    const optionDiv=document.getElementById(`optionDiv${index}`);
+    optionDiv.classList.remove("correct");
+    if((checkbox.checked && !opt.correct) || (!checkbox.checked && opt.correct)){correct=false;}
+  });
+  const feedback=document.getElementById("feedback");
+  if(correct){score++; feedback.style.color="green"; feedback.textContent="Správne!";}
+  else{
+    wrongQuestions.push(q);
+    feedback.style.color="red";
+    feedback.textContent="Nesprávne! Správne odpovede sú zvýraznené zelenou.";
+    q.options.forEach((opt,index)=>{if(opt.correct){document.getElementById(`optionDiv${index}`).classList.add("correct");}});
+  }
+}
+
+function showFinalScore(){
+  const container=document.getElementById("test-container");
+  const nextBtn=document.getElementById("next-btn");
+  const scoreDiv=document.getElementById("score");
+  container.innerHTML="<h2>Test ukončený!</h2>";
+  scoreDiv.textContent=`Správne odpovede: ${score} z ${remainingQuestions.length} (${Math.round(score/remainingQuestions.length*100)}%)`;
+  nextBtn.textContent=wrongQuestions.length>0?"Opakovať test so zle zodpovedanými otázkami":"Test ukončený";
+}
+
+function startTest(questionsArray){
+  remainingQuestions=shuffle([...questionsArray]);
+  currentQuestion=0;
+  score=0;
+  wrongQuestions=[];
+  document.getElementById("next-btn").textContent="Ďalej";
+  showQuestion();
+}
+
+document.getElementById("next-btn").addEventListener("click",()=>{
+  if(currentQuestion<remainingQuestions.length){checkAnswer(); currentQuestion++; setTimeout(showQuestion,800);}
+  else if(wrongQuestions.length>0){startTest(wrongQuestions);}
+  else{alert("Test ukončený! Nie sú žiadne zlé odpovede na opakovanie.");}
+});
+
+startTest(questions);
+</script>
+
+</body>
+</html>
